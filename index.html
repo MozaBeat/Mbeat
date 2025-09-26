@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MozaBeat Attendance</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- script deferred supaya DOM sudah tersedia -->
+  <script src="script.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" role="main">
+    <header class="app-header">
+      <!-- jika logo tidak ada, elemen disembunyikan via onerror -->
+      <img src="logo.jpeg" class="logo" alt="Logo" id="appLogo" onerror="this.style.display='none'">
+      <div class="title">
+        <h1>MBeat</h1>
+        <p class="sub">MozaBeat Entertainment</p>
+        <div class="tagline">Feel the beat, Live the Dream</div>
+      </div>
+    </header>
+
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="">
+      <div class="panel">
+        <h2>Masuk</h2>
+        <p class="muted">Silakan masuk.</p>
+        <form id="loginForm">
+          <label>Nama Pengguna</label>
+          <input type="text" id="loginUsername" required placeholder="masukkan username" />
+          <label>Kata Sandi</label>
+          <input type="password" id="loginPassword" required placeholder="masukkan kata sandi" />
+          <div style="display:flex;gap:10px;align-items:center;margin-top:6px;">
+            <button class="btn" type="submit">Masuk</button>
+            <button type="button" class="btn ghost" id="demoCreds">Lihat Akun Default</button>
+          </div>
+        </form>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="panel">
+        <h3>Info Singkat</h3>
+        <p class="note">Akun default: <strong>staf / 123</strong> (Staff).</p>
+        <p class="note">Aplikasi ini menyimpan data di penyimpanan browser (localStorage).</p>
+      </div>
+    </div>
+
+    <!-- STAFF PAGE -->
+    <div id="staffPage" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2>Daftar Hadir</h2>
+        <div>
+          <button class="logout" id="staffLogoutBtn">Kembali ke Login</button>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:14px;">
+        <form id="attendanceForm">
+          <label>Nama</label>
+          <input type="text" id="attName" required readonly />
+          <label>Waktu</label>
+          <input type="text" id="attTime" readonly />
+          <label>Status</label>
+          <select id="attStatus" required>
+            <option value="">-- Pilih --</option>
+            <option value="Hadir">Hadir</option>
+            <option value="Tidak Hadir">Tidak Hadir</option>
+          </select>
+          <label>Kegiatan / Tugas (opsional)</label>
+          <textarea id="attActivity" placeholder="Contoh: Mengawasi event, editing video..."></textarea>
+          <label>Foto (opsional)</label>
+          <input type="file" id="attPhoto" accept="image/*" />
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="btn" type="submit">Kirim</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Riwayat Terkirim</h3>
+        <p class="muted">Hanya Anda yang dapat melihat dan mengirim ke sistem — Boss akan melihat semuanya di panel manajemen.</p>
+        <div id="staffEmpty" class="muted">Belum ada data terkirim.</div>
+        <table id="staffAttendanceTable" class="hidden">
+          <thead><tr><th>Waktu</th><th>Status</th><th>Kegiatan</th><th>Foto</th></tr></thead>
+          <tbody id="staffAttendanceBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BOSS PAGE -->
+    <div id="bossPage" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2>Panel Manajemen</h2>
+        <div>
+          <button class="logout" id="bossLogoutBtn">Kembali ke Login</button>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="panel">
+          <h3>Tambah Staf Baru</h3>
+          <form id="addStaffForm">
+            <label>Username</label>
+            <input type="text" id="newUser" required />
+            <label>Password</label>
+            <input type="password" id="newPass" required />
+            <label>Nama Lengkap</label>
+            <input type="text" id="newFullName" required />
+            <label>Jabatan</label>
+            <input type="text" id="newPosition" required />
+            <label>Foto (opsional)</label>
+            <input type="file" id="newPhoto" accept="image/*" />
+            <div style="display:flex;justify-content:flex-end;">
+              <button class="btn" type="submit">Tambah Staf</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Daftar Staf</h3>
+          <div id="noStaff" class="muted">Belum ada staf.</div>
+          <table id="staffTable" class="hidden">
+            <thead><tr><th>Nama</th><th>Jabatan</th><th>Username</th><th>Foto</th><th>Aksi</th></tr></thead>
+            <tbody id="staffBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel" style="grid-column: 1 / -1;">
+          <h3>Rekaman Kehadiran</h3>
+          <div id="noAttendance" class="muted">Belum ada rekaman hadir.</div>
+          <table id="attendanceTable" class="hidden">
+            <thead><tr><th>Nama</th><th>Waktu</th><th>Status</th><th>Kegiatan</th><th>Foto</th><th>Aksi</th></tr></thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="editStaffModal" class="hidden modal-wrap" role="dialog" aria-hidden="true">
+      <div class="modal">
+        <button class="close-x" onclick="closeModal('editStaffModal')">&times;</button>
+        <h3>Edit Staf</h3>
+        <form id="editStaffForm">
+          <input type="hidden" id="editStaffUsername" />
+          <label>Nama Lengkap</label>
+          <input type="text" id="editStaffFullName" required />
+          <label>Jabatan</label>
+          <input type="text" id="editStaffPosition" required />
+          <label>Password Baru (opsional)</label>
+          <input type="password" id="editStaffPass" placeholder="kosong = tidak diubah" />
+          <label>Foto Baru (opsional)</label>
+          <input type="file" id="editStaffPhoto" accept="image/*" />
+          <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+            <button class="btn" type="submit">Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="editAttendanceModal" class="hidden modal-wrap" role="dialog" aria-hidden="true">
+      <div class="modal">
+        <button class="close-x" onclick="closeModal('editAttendanceModal')">&times;</button>
+        <h3>Edit Rekaman Kehadiran</h3>
+        <form id="editAttendanceForm">
+          <input type="hidden" id="editAttendanceIndex" />
+          <label>Nama</label>
+          <input type="text" id="editAttName" required />
+          <label>Waktu</label>
+          <input type="text" id="editAttTime" required />
+          <label>Status</label>
+          <select id="editAttStatus" required>
+            <option value="">-- Pilih --</option>
+            <option value="Hadir">Hadir</option>
+            <option value="Tidak Hadir">Tidak Hadir</option>
+          </select>
+          <label>Kegiatan</label>
+          <textarea id="editAttActivity"></textarea>
+          <label>Foto Baru (opsional)</label>
+          <input type="file" id="editAttPhoto" accept="image/*" />
+          <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+            <button class="btn" type="submit">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="popup" class="popup">Semangat!</div>
+
+  </div>
+</div>
+</body>
+</html>
